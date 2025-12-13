@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: white;
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      font-size: 1.125rem;
+    }
+
+    .user-section {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #007bff;
+    }
+
+    .logout-button {
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      color: #333;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+
+    .logout-button:hover {
+      background: #e9ecef;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .welcome {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      margin-bottom: 1.5rem;
+    }
+
+    .welcome h1 {
+      color: #333;
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e3f2fd;
+      color: #1976d2;
+      padding: 0.25rem 0.75rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-title {
+      font-size: 0.875rem;
+      color: #666;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .card-primary {
+      background: #007bff;
+      color: white;
+    }
+
+    .card-primary .card-title {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .card-primary .card-value {
+      color: white;
+    }
+
+    .transactions {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .transactions h2 {
+      font-size: 1.125rem;
+      color: #333;
+      margin-bottom: 1rem;
+    }
+
+    .transaction {
+      padding: 1rem 0;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .transaction:last-child {
+      border-bottom: none;
+    }
+
+    .transaction-info h4 {
+      color: #333;
+      font-size: 0.9rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .transaction-info p {
+      color: #999;
+      font-size: 0.8rem;
+    }
+
+    .transaction-amount {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .amount-positive {
+      color: #28a745;
+    }
+
+    .amount-negative {
+      color: #dc3545;
+    }
+
+    .notice {
+      background: #fff3cd;
+      border-left: 3px solid #ffc107;
+      padding: 1rem;
+      border-radius: 4px;
+      margin-top: 1.5rem;
+      font-size: 0.875rem;
+      color: #856404;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">
+      <span>🏦</span>
+      <span>Sistema Financeiro</span>
+    </div>
+    <div class="user-section">
+      <img id="userAvatar" class="user-avatar" src="" alt="Avatar">
+      <span id="userName">Carregando...</span>
+      <button class="logout-button" id="logoutButton">Sair</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="welcome">
+      <h1>Olá, <span id="welcomeName">Usuário</span>! 👋</h1>
+      <span class="badge" id="profileBadge">👁️ VIEWER - Somente Leitura</span>
+    </div>
+
+    <div id="managerFeature" class="card" style="display: none; margin-bottom: 1.5rem;">
+      <h2 style="font-size: 1.125rem; margin-bottom: 0.5rem; color: #1b5e20;">🚀 Ação de Gerenciamento</h2>
+      <p style="margin-bottom: 1rem;">Você pode iniciar pagamentos.</p>
+      <button id="transferButton" style="background: #28a745; color: white; border: none; padding: 0.75rem; border-radius: 6px; cursor: pointer;">
+        Fazer Nova Transferência
+      </button>
+    </div>
+
+    <div class="notice" id="noticeMessage">
+      <strong>Acesso Restrito:</strong> Você possui permissões de Viewer. 
+      Para realizar transferências, contate o administrador.
+    </div>
+
+    <div class="grid">
+      <div class="card card-primary">
+        <div class="card-title">Saldo Disponível</div>
+        <div class="card-value" id="balanceValue">R$ 15.450,00</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Receitas do Mês</div>
+        <div class="card-value" id="incomeValue" style="color: #28a745;">R$ 8.500,00</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Despesas do Mês</div>
+        <div class="card-value" id="expensesValue" style="color: #dc3545;">R$ 3.250,00</div>
+      </div>
+    </div>
+
+    <div class="transactions">
+      <h2>Últimas Transações</h2>
+
+      <div class="transaction">
+        <div class="transaction-info">
+          <h4>Salário</h4>
+          <p>15 Nov 2024</p>
+        </div>
+        <div class="transaction-amount amount-positive">+ R$ 8.500,00</div>
+      </div>
+
+      <div class="transaction">
+        <div class="transaction-info">
+          <h4>Aluguel</h4>
+          <p>10 Nov 2024</p>
+        </div>
+        <div class="transaction-amount amount-negative">- R$ 1.800,00</div>
+      </div>
+
+      <div class="transaction">
+        <div class="transaction-info">
+          <h4>Supermercado</h4>
+          <p>08 Nov 2024</p>
+        </div>
+        <div class="transaction-amount amount-negative">- R$ 450,00</div>
+      </div>
+
+      <div class="transaction">
+        <div class="transaction-info">
+          <h4>Freelance</h4>
+          <p>05 Nov 2024</p>
+        </div>
+        <div class="transaction-amount amount-positive">+ R$ 2.000,00</div>
+      </div>
+    </div>
+
+    <div class="notice">
+      <strong>Acesso Restrito:</strong> Você possui permissões de Viewer. 
+      Para realizar transferências, contate o administrador.
+    </div>
+  </div>
+
+  <script>
+    window.ENV = {
+      CLIENT_ID: '$$CLIENT_ID_PLACEHOLDER$$',
+      AUTH0_DOMAIN: '$$AUTH0_DOMAIN_PLACEHOLDER$$'
+    };
+  </script>
+
+  <script type="module">
+    import { setConfig, logout } from './src/auth/oauth.js';
+    import { getUserInfo, isAuthenticated, hasScope } from './src/utils/storage.js';
+    import { getAccountBalance, initiateTransfer } from './src/api/financial-api.js';
+    
+    const AUTH0_DOMAIN = window.ENV.AUTH0_DOMAIN;
+    const CLIENT_ID = window.ENV.CLIENT_ID;
+    
+    setConfig(AUTH0_DOMAIN, CLIENT_ID);
+
+    if (!isAuthenticated()) {
+      window.location.href = '/';
+    }
+
+    const userInfo = getUserInfo();
+    const isManager = hasScope('write:transfer');
+
+    const welcomeNameEl = document.getElementById('welcomeName');
+    const userNameEl = document.getElementById('userName');
+    const userAvatarEl = document.getElementById('userAvatar');
+    const badgeEl = document.getElementById('profileBadge');
+    const managerFeatureEl = document.getElementById('managerFeature');
+    const noticeEl = document.getElementById('noticeMessage');
+    const balanceValueEl = document.getElementById('balanceValue');
+    const incomeValueEl = document.getElementById('incomeValue');
+    const expensesValueEl = document.getElementById('expensesValue');
+    const transferButton = document.getElementById('transferButton');
+
+    if (userInfo) {
+      userNameEl.textContent = userInfo.name || userInfo.email;
+      welcomeNameEl.textContent = userInfo.given_name || userInfo.name || 'Usuário';
+      if (userInfo.picture) {
+        userAvatarEl.src = userInfo.picture;
+      }
+    }
+    
+    if (isManager) {
+      badgeEl.textContent = 'MANAGER - Leitura e Transferência';
+      badgeEl.style.background = '#e6ffed';
+      badgeEl.style.color = '#1b5e20';
+      managerFeatureEl.style.display = 'block'; 
+      noticeEl.style.display = 'none';
+    } else {
+      badgeEl.textContent = 'VIEWER - Somente Leitura';
+      managerFeatureEl.style.display = 'none'; 
+    }
+    
+    async function loadFinancialData() {
+      try {
+        const data = await getAccountBalance(); 
+        balanceValueEl.textContent = data.balance;
+        incomeValueEl.textContent = data.income;
+        expensesValueEl.textContent = data.expenses;
+      } catch (error) {
+        alert('Falha ao carregar dados: ' + error.message);
+        console.error(error);
+      }
+    }
+    
+    loadFinancialData();
+    
+    if (transferButton) {
+      transferButton.addEventListener('click', async () => {
+        if (isManager) {
+          const amount = prompt("Insira o valor da transferência:");
+          if (amount) {
+            try {
+              await initiateTransfer(amount, 'Conta Destino');
+              alert(`Transferência de ${amount} iniciada com sucesso! (Mock)`);
+            } catch (error) {
+              alert('Erro ao transferir: ' + error.message);
+            }
+          }
+        } else {
+          alert('Acesso negado. Você precisa do escopo "write:transfer" para realizar esta ação.');
+        }
+      });
+    }
+
+    document.getElementById('logoutButton').addEventListener('click', () => {
+      if (confirm('Deseja realmente sair?')) {
+        logout();
+      }
+    });
+  </script>
+</body>
+</html>

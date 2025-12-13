@@ -1,0 +1,55 @@
+name: Deploy SPA Segura (OAuth PKCE) para GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+env:
+  AUTH0_DOMAIN: 'dev-y3syl76ddkn0m17w.us.auth0.com'
+  AUTH0_DOMAIN_PLACEHOLDER: '$$AUTH0_DOMAIN_PLACEHOLDER$$' 
+  CLIENT_ID_SECRET_NAME: 'AUTH_CLIENT_ID'
+  CLIENT_ID_PLACEHOLDER: '$$CLIENT_ID_PLACEHOLDER$$'
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 1. Checkout do Repositório
+      uses: actions/checkout@v4
+
+    - name: 2. Configurar GitHub Pages
+      uses: actions/configure-pages@v5
+
+    - name: 3. Injetar Credenciais no Código
+      run: |
+        CLIENT_ID_VALUE="${{ secrets[env.CLIENT_ID_SECRET_NAME] }}"
+        AUTH0_DOMAIN_VALUE="${{ env.AUTH0_DOMAIN }}" 
+        FILES="index.html callback.html dashboard.html"
+        echo "Injetando CLIENT_ID e DOMAIN nos arquivos..."
+        for file in $FILES; do
+          if [ -f "$file" ]; then
+            echo "Processando $file..."
+            sed -i "s|${{ env.CLIENT_ID_PLACEHOLDER }}|${CLIENT_ID_VALUE}|g" "$file"
+            sed -i "s|${{ env.AUTH0_DOMAIN_PLACEHOLDER }}|${AUTH0_DOMAIN_VALUE}|g" "$file"
+          else
+            echo "Aviso: O arquivo $file não existe. Pulando."
+          fi
+        done
+        echo "Injeção concluída."
+      
+    - name: 4. Upload dos Artefatos
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: './' 
+
+    - name: 5. Deploy no GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4
